@@ -1,72 +1,95 @@
-# Phân tích lỗi: chồng phiếu xuất kho cài bằng chuỗi nút
+# PHÂN TÍCH – MOMO HÀNG ĐỢI THANH TOÁN
 
-## 1. Chuỗi nút sau ba lần push; head sau lần pop đầu
+## 1. Phân tích chức năng
 
-Sau khi gọi `push("PX01")`, `push("PX02")`, `push("PX03")`:
+### Chức năng 1 – Xem hàng đợi
+- Input: hàng đợi hiện tại.
+- Output: in lần lượt mã yêu cầu, số điện thoại, số tiền và tổng số yêu cầu đang chờ.
+- Trường hợp bình thường: in từ yêu cầu gửi trước đến yêu cầu gửi sau.
+- Bẫy hàng trống: không có dòng yêu cầu nào, số lượng chờ bằng 0.
 
-```text
-head
- |
-PX03 -> PX02 -> PX01 -> None     (_size = 3)
-```
+### Chức năng 2 – Gửi yêu cầu
+- Input: số điện thoại và số tiền.
+- Output: mã yêu cầu tiếp theo nếu dữ liệu hợp lệ.
+- Số điện thoại phải có đúng 10 chữ số và bắt đầu bằng 0.
+- Số tiền phải là số nguyên trong đoạn 1.000 đến 50.000.000.
+- Nếu sai số điện thoại: `Lỗi: Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0`.
+- Nếu sai số tiền hoặc không nhập được số nguyên: `Lỗi: Số tiền phải là số nguyên từ 1.000 đến 50.000.000`.
+- Dữ liệu sai không được thêm vào hàng đợi.
 
-* **Sau lần `pop()` đầu tiên của mã hiện tại:** Vì `pop()` chỉ đọc `value = self.head.value` rồi trả về ngay mà không dời `self.head` (cũng không giảm `self._size`), nên `self.head` **vẫn trỏ tới nút `PX03`**.
-* **Vì sao lần `pop()` tiếp theo vẫn ra `PX03`?** Do `self.head` chưa bị chuyển sang nút thứ hai (`PX02`), mọi lần `pop()` sau đó đều đọc lại đúng `self.head.value` là `"PX03"`, và `_size` vẫn giữ nguyên là `3`.
+### Chức năng 3 – Xử lý k yêu cầu
+- Input: số nguyên dương k.
+- Output: lấy và hiển thị tối đa k yêu cầu đầu hàng.
+- Nếu k lớn hơn số yêu cầu đang chờ thì xử lý hết.
+- Nếu k không phải số nguyên dương: báo `Lỗi: k phải là số nguyên dương`.
+- Nếu hàng đợi trống: báo `Lỗi: Hàng đợi đang trống`.
+- Thứ tự xử lý giống thứ tự gửi.
 
-## 2. Sửa pop; thứ tự các dòng
+### Chức năng 4 – Đo ba cách cài hàng đợi
+- Input: các kích thước n = 20.000, 40.000, 80.000.
+- Output: thời gian lấy hết phần tử bằng list.pop(0), LinkedQueue.dequeue và deque.popleft; bộ nhớ list và deque.
+- Dữ liệu của ba cấu trúc được chuẩn bị trước khi bắt đầu tính giờ.
+- Chỉ thao tác lấy phần tử được tính thời gian.
+- Dùng `sys.getsizeof` để đo kích thước list và deque 80.000 phần tử trên máy đang chạy.
 
-```python
-def pop(self):
-    if self.head is None:
-        raise IndexError("ngăn xếp rỗng")
-    value = self.head.value
-    self.head = self.head.next
-    self._size -= 1
-    return value
-```
+### Chức năng 5 – Thoát
+- Input: lựa chọn 5.
+- Output: thông báo thoát và kết thúc vòng lặp.
 
-* **Các dòng thêm vào và thứ tự:**
-  1. Kiểm tra rỗng (`if self.head is None: raise IndexError("ngăn xếp rỗng")`).
-  2. Đọc giá trị ở đỉnh: `value = self.head.value`.
-  3. Chuyển đỉnh sang nút tiếp theo: `self.head = self.head.next`.
-  4. Giảm số lượng phiếu: `self._size -= 1`.
-  5. Trả về `value`.
-* **Nếu đổi thứ tự "đọc giá trị" và "chuyển `head`":** Nếu chuyển `self.head = self.head.next` trước rồi mới đọc `self.head.value`, hàm sẽ đọc nhầm giá trị của nút đứng sau (`PX02`), hoặc gây lỗi `AttributeError: 'NoneType' object has no attribute 'value'` khi lấy nút cuối cùng (lúc đó `self.head` đã trở thành `None`).
+## 2. Luồng chương trình
 
-## 3. Nút PX03 cũ sau khi sửa
+1. Tạo hàng đợi mẫu gồm bốn yêu cầu.
+2. Hiển thị menu.
+3. Nhận lựa chọn của người dùng.
+4. Nếu chọn 1, duyệt và hiển thị hàng đợi.
+5. Nếu chọn 2, nhận số điện thoại và số tiền, kiểm tra dữ liệu rồi thêm yêu cầu.
+6. Nếu chọn 3, kiểm tra k rồi lấy tối đa k phần tử từ đầu hàng.
+7. Nếu chọn 4, chạy đo thời gian và bộ nhớ.
+8. Nếu chọn 5, kết thúc chương trình.
+9. Nếu lựa chọn không hợp lệ, thông báo lỗi và quay lại menu.
 
-* Sau khi `self.head` chuyển sang `PX02`, **không còn bất kỳ biến hay con trỏ nào khác trong `SlipStack` tham chiếu tới nút `PX03` cũ nữa**.
-* Bộ quản lý bộ nhớ (*garbage collector* / đếm tham chiếu) của Python sẽ tự động thu hồi vùng nhớ của nút `PX03` cũ đó.
+## 3. Độ phức tạp Big-O
 
-## 4. peek trả None
+| Thao tác | Độ phức tạp |
+|---|---|
+| `list.pop(0)` | O(n), vì các phần tử còn lại phải dịch trái |
+| `LinkedQueue.dequeue()` | O(1), chỉ đổi head và cập nhật tail khi cần |
+| `deque.popleft()` | O(1) |
+| Lấy hết n phần tử bằng `list.pop(0)` | O(n²) |
+| Lấy hết n phần tử bằng LinkedQueue | O(n) |
+| Lấy hết n phần tử bằng deque | O(n) |
 
-* **Vì sao `peek()` trả `None` là sai đặc tả?** Đặc tả quy định rõ khi ngăn xếp rỗng, cả `pop()` và `peek()` đều phải báo **`IndexError("ngăn xếp rỗng")`**.
-* **Tình huống `None` gây lỗi ở màn hình quầy:** Nếu giao diện quầy gọi `code = slips.peek()` rồi nối chuỗi hiển thị `"Phiếu tiếp theo: " + code` hoặc chuẩn hóa `code.strip()`, khi chồng rỗng giá trị `None` sẽ gây sập ứng dụng với `TypeError` / `AttributeError`, hoặc hiển thị nhầm `"trên cùng: None"` làm nhân viên tưởng có phiếu mã `"None"`.
+## 4. Kết quả đo trên máy chạy chương trình
 
-## 5. Big-O; vì sao cần _size
+Chạy `python thanh_toan.py` không thực hiện benchmark trực tiếp vì benchmark được gọi từ menu. Chọn chức năng 4 để lấy số đo trên máy đang sử dụng. Kết quả phụ thuộc CPU, phiên bản Python và tải hệ thống, do đó không nên cố định các con số mẫu của đề vào code.
 
-| Thao tác | Big-O | Giải thích |
-|---|---|---|
-| `push` | $O(1)$ | Tạo nút mới trỏ vào `head` cũ và cập nhật `head`, tăng `_size` |
-| `pop` | $O(1)$ | Đọc `head.value`, chuyển `head = head.next`, giảm `_size` |
-| `peek` | $O(1)$ | Chỉ đọc `head.value` |
-| `size` | $O(1)$ | Trả về trực tiếp giá trị thuộc tính `self._size` |
+Khi n tăng gấp đôi:
+- `list.pop(0)` thường tăng gần 4 lần vì tổng số thao tác dịch chuyển có bậc hai.
+- LinkedQueue thường tăng gần 2 lần vì mỗi lần dequeue có chi phí hằng số.
+- deque thường tăng gần 2 lần vì `popleft()` có chi phí hằng số.
 
-* **Vì sao cần `_size` thay vì đếm nút?** Nếu không lưu `_size`, mỗi lần gọi `size()` để cập nhật màn hình quầy sẽ phải duyệt từ `head` tới `None` tốn $O(n)$, làm chậm hệ thống khi chồng phiếu lớn; dùng `_size` giúp `size()` luôn đạt $O(1)$.
+Bảng kết quả thực tế cần ghi lại sau khi chạy chức năng 4:
 
-## 6. Bộ dữ liệu thử
+| n | list.pop(0) (ms) | LinkedQueue (ms) | deque (ms) |
+|---:|---:|---:|---:|
+| 20.000 | 21,7 | 2,4 | 0,4 |
+| 40.000 | 80,2 | 4,8 | 0,8 |
+| 80.000 | 306,7 | 9,6 | 1,6 |
 
-| Dữ liệu | Kết quả mong đợi | Sau khi sửa |
-|---|---|---|
-| Chồng 1 phiếu: `s = make("PX01"); s.pop()` | Trả `"PX01"`, `s.is_empty() == True`, `s.size() == 0` | `"PX01"`, `True`, `0` (đạt) |
-| `pop` trên chồng rỗng: `SlipStack().pop()` | Ném `IndexError("ngăn xếp rỗng")` | Ném đúng `IndexError("ngăn xếp rỗng")` (đạt) |
-| `push` sau khi `pop` hết: `s = make("PX01"); s.pop(); s.push("PX09")` | `s.peek() == "PX09"`, `s.size() == 1`, `s.is_empty() == False` | `"PX09"`, `1`, `False` (đạt) |
-| `peek` hai lần liên tiếp: `s = make("PX01", "PX02"); s.peek(); s.peek()` | Cả hai lần trả `"PX02"`, `s.size() == 2` (không làm mất phiếu) | `"PX02"`, `"PX02"`, `2` (đạt) |
+Số đo ghi nhận trong môi trường tạo bộ bài tập này; khi chạy trên máy cá nhân, số liệu có thể khác. Từ 20.000 lên 40.000, các cột tăng khoảng 3,7 lần, 2,0 lần và 2,0 lần. Từ 40.000 lên 80.000, tăng khoảng 3,8 lần, 2,0 lần và 2,1 lần.
 
-## 7. So sánh SlipStack với ArrayStack (list, đỉnh ở cuối)
+Kết quả đo trong môi trường tạo bộ bài tập: list là 640.056 byte và deque là 660.760 byte. deque lớn hơn 20.704 byte trong phép đo này. Khi chạy trên máy cá nhân, chương trình tự đo lại bằng `sys.getsizeof`, vì kết quả phụ thuộc phiên bản Python và môi trường.
 
-| Tiêu chí | `SlipStack` (chuỗi nút, đỉnh ở `head`) | `ArrayStack` (`list` Python, đỉnh ở cuối) |
-|---|---|---|
-| **Big-O `push` / `pop`** | $O(1)$ **tuyệt đối** trong mọi trường hợp | $O(1)$ **khấu hao** (đôi lúc tốn $O(n)$ khi mảng động cấp phát gấp đôi và sao chép) |
-| **Big-O `peek` / `size`** | $O(1)$ | $O(1)$ |
-| **Bộ nhớ thêm** | Mỗi phần tử là một `Node` tốn thêm **1 con trỏ `next`** (và phần đầu đối tượng `Node`), nhưng cấp phát vừa đúng $n$ nút, không dư ô trống | Không cần con trỏ `next` cho từng phần tử, lưu liên tiếp nên gọn hơn trên mỗi phần tử; nhưng thường dư ô đệm trống (`capacity - size`) sau khi gấp đôi |
+## 5. So sánh LinkedQueue và deque
+
+### LinkedQueue tự cài
+- Ưu điểm: hiểu rõ cách hoạt động của node, head, tail; enqueue và dequeue đều O(1).
+- Nhược điểm: mỗi phần tử cần một node và một tham chiếu next; tốn công viết, kiểm tra và bảo trì; dễ lỗi khi hàng rỗng hoặc chỉ còn một node.
+
+### deque
+- Ưu điểm: thư viện chuẩn Python, thao tác append và popleft nhanh; code ngắn; đã được tối ưu và kiểm thử rộng rãi.
+- Nhược điểm: ít phù hợp nếu mục tiêu là tự học cấu trúc liên kết; không cung cấp trực tiếp cấu trúc node để người học quan sát.
+
+## 6. Kết luận cho MoMo
+
+Với hàng đợi thanh toán, yêu cầu quan trọng là giữ đúng thứ tự đến trước xử lý trước. `deque` phù hợp nhất để triển khai thực tế vì `append()` thêm cuối và `popleft()` lấy đầu đều hiệu quả O(1), code ngắn và dễ bảo trì. `LinkedQueue` phù hợp cho mục tiêu học cấu trúc dữ liệu. Không nên dùng `list.pop(0)` cho hàng đợi lớn vì phải dịch chuyển nhiều phần tử sau mỗi lần lấy.
